@@ -21,7 +21,7 @@
     ...
   }: let
     # Modules for other flake-parts based repositories to import.
-    # They may all assume the importing flake imports `make-shell`'s flake module and sets `_module.args.root` (see the README).
+    # They may all assume the importing flake imports `make-shell`'s flake module and sets `_module.args.root` (see `ADOPTING.md`).
     # Bound here rather than referenced via `self` so they can also be imported below, as `imports` can't depend on the flake's outputs.
     flakeModules = {
       setup-jj-fix = ./nix/setup-jj-fix.nix;

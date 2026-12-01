@@ -1,79 +1,96 @@
-# utilities
+# Veecle utilities
 
-Common base utilities shared between Veecle repositories, such as Nix packages and modules.
+Shared development tooling for Veecle repositories: formatters and linters enforcing parts of the [Veecle style guide][style-guide], provided to each repository through its Nix flake.
 
-## Flake modules
+If a repository's contributing guidelines linked you here, this document describes how that tooling works for you as a contributor.
+The style guide is the source of the rules themselves, this repository only enforces them.
 
-The [flake-parts](https://flake.parts) modules are exposed as `flakeModules.<name>`.
-The `default` module imports all the other modules, and is the recommended way to use them, so repositories pick up new modules when updating this input.
-The individual modules can still be imported on their own to opt into only some of them.
+To add this tooling to a repository, see [`ADOPTING.md`](ADOPTING.md).
+To work on this repository itself, see [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
-Add this repository as a flake input and import the `default` module:
+[style-guide]: https://github.com/veecle/style-guide
 
-```nix
-{
-  inputs.make-shell = {
-    url = "github:nicknovitski/make-shell";
-    inputs.flake-compat.follows = "";
-  };
-  inputs.veecle-utilities = {
-    url = "github:veecle/utilities";
-    inputs.nixpkgs.follows = "nixpkgs";
-    inputs.flake-parts.follows = "flake-parts";
-  };
+## Quick reference
 
-  outputs = inputs:
-    inputs.flake-parts.lib.mkFlake {inherit inputs;} {
-      imports = [
-        inputs.make-shell.flakeModules.default
-        inputs.veecle-utilities.flakeModules.default
-      ];
+```sh
+# Enter the development shell, which provides all the tools below.
+nix develop
 
-      _module.args.root = ./.;
-    };
-}
+# Run all checks, the same ones CI runs.
+nix flake check
+
+# Configure `jj fix` with the formatters the checks use (for `jj` users).
+nix run .#setup-jj-fix
 ```
 
-All modules may rely on the importing flake to:
+| Check        | Covers                                    | Fix it with (in the development shell)               |
+|--------------|-------------------------------------------|------------------------------------------------------|
+| `mdslw`      | `*.md` files                              | `mdslw --mode=format .`                              |
+| `mdslw-rust` | Rust doc comments (`///` and `//!`)       | `mdslw-rust .`                                       |
+| `alejandra`  | `*.nix` files                             | `alejandra .`                                        |
+| `deadnix`    | `*.nix` files                             | `deadnix --edit`, then review what it removed        |
 
-- Import [`make-shell`](https://github.com/nicknovitski/make-shell)'s flake module, so they can add tools to `make-shells.default`.
-- Set `_module.args.root` to the repository root (e.g. `_module.args.root = ./.;`), so they can construct sources, such as for checks, from the repository's files.
+A check is only added if the repository has files for it to cover, and a repository may add checks of its own besides these.
+With `jj` set up as [below](#jj-fix), `jj fix` runs all the formatters.
 
-### `setup-jj-fix`
+## Running the checks
 
-Adds a `jj-fix.tools.<name>` per-system option for modules to register their formatters (`command` and `patterns`, as in [`jj fix`'s config](https://jj-vcs.github.io/jj/latest/config/#code-formatting-and-other-file-content-transformations)).
-It also adds a `setup-jj-fix` app that writes them into the repository's `jj` config, so `nix run .#setup-jj-fix` sets up `jj fix` to run the same formatters as the checks.
-The tool commands are resolved from `PATH` when `jj fix` runs, so run `jj fix` inside the development shell.
-The app only adds or overwrites `fix.tools.<name>` entries; if a tool is renamed or removed, delete its stale entry with `jj config unset --repo fix.tools.<name>`.
+`nix flake check` builds every check, the same as CI.
+To run a single one, build it directly, e.g. `nix build .#checks.x86_64-linux.mdslw` (with your system in place of `x86_64-linux`).
 
-### `mdslw`
+Nix only sees files tracked by git, so `git add` new files before running the checks.
+With `jj`, running any `jj` command (such as `jj status`) does this.
 
-Enforces the "one sentence per line" style with [`mdslw`](https://github.com/razziel89/mdslw) (the MarkDown Sentence Line Wrapper) on Markdown files, and with `mdslw-rust` on Rust doc comments (`///` and `//!`).
-`mdslw-rust` detects doc comments line by line, so it also formats lines starting with `///` or `//!` inside string literals and block comments.
-It adds:
+## `jj fix`
 
-- `checks.mdslw` and `checks.mdslw-rust`, covering all `*.md` and `*.rs` files of the repository, each only added if the repository has such files.
-- Both tools in `make-shells.default`, so `mdslw --mode=format .` and `mdslw-rust .` reformat from the devshell.
-- Both tools as `jj-fix.tools`, importing `setup-jj-fix` as well.
+If you use [`jj`](https://jj-vcs.github.io/jj/), `nix run .#setup-jj-fix` configures [`jj fix`][jj-fix] in your clone with the same formatters the checks use.
+It shows the `jj config set --repo` commands it will run and asks for confirmation first.
+After that, `jj fix` formats the files changed in your mutable revisions.
 
-Both tools default to the shared config in [`nix/mdslw/defaults.toml`](nix/mdslw/defaults.toml).
-`.mdslw.toml` files in the repository are merged on top of it, so they only need the settings that differ.
+- Run `jj fix` from inside the development shell, as it finds the formatters on `PATH`.
+- Rerun `nix run .#setup-jj-fix` when a repository gains new formatters, e.g. after updating this repository's input.
+- The setup only adds or overwrites entries; if a formatter is renamed or removed, delete its stale entry with `jj config unset --repo fix.tools.<name>`.
 
-The tools are also available as `packages.<system>.mdslw` and `packages.<system>.mdslw-rust`.
+[jj-fix]: https://jj-vcs.github.io/jj/latest/config/#code-formatting-and-other-file-content-transformations
 
-### `nix-lint`
+## One sentence per line
 
-Formats Nix files with [`alejandra`](https://github.com/kamadorueda/alejandra) and lints them for unused code with [`deadnix`](https://github.com/astro/deadnix).
-It adds:
+Markdown files and Rust doc comments are written [one sentence per line][markdown-style], which [`mdslw`][mdslw] (the MarkDown Sentence Line Wrapper) enforces.
+`mdslw-rust` applies `mdslw` to doc comments (`///` and `//!`) and leaves other comments alone.
 
-- `checks.alejandra` and `checks.deadnix`, covering all `*.nix` files of the repository, only added if the repository has such files.
-- `formatter` as `alejandra`, where a bare `nix fmt` formats the whole repository.
-  It is only a default, so the importing flake can define its own `formatter` instead, e.g. a multi-language one.
-- Both tools in `make-shells.default`.
-- `alejandra` as a `jj-fix.tools` entry, importing `setup-jj-fix` as well.
+Lines are never wrapped by length, only after the end of each sentence, so a long sentence stays on a single line.
+To reflow existing text into this style, run the formatters, rather than splitting lines by hand.
 
-## Development
+[markdown-style]: https://github.com/veecle/style-guide/blob/main/src/markdown.md
+[mdslw]: https://github.com/razziel89/mdslw
 
-Enter the development shell with `nix develop`, and run all checks with `nix flake check`.
+### Sentence boundaries
 
-To configure `jj fix` with the same formatters the checks use, run `nix run .#setup-jj-fix`.
+`mdslw` detects the end of a sentence as a `.`, `!` or `?` followed by a space.
+Common abbreviations such as "e.g." are recognized and don't end a sentence.
+It doesn't look through surrounding syntax, so a few habits keep its wrapping correct:
+
+- Keep the punctuation ending a sentence outside of syntax enclosing the whole sentence.
+  Write `(Foo bar).`, `"Foo bar".` and `**Foo bar**.` rather than `(Foo bar.)`, `"Foo bar."` or `**Foo bar.**`, as otherwise the sentence is never broken.
+- Use headings rather than bold sentence fragments starting a paragraph, as `**Fragment.**` wraps badly.
+
+### Opting out
+
+Where a line must not be wrapped:
+
+- Wrap a region in `<!-- mdslw-ignore-start -->` and `<!-- mdslw-ignore-end -->` to leave it unformatted.
+  `<!-- prettier-ignore-start -->` and `<!-- prettier-ignore-end -->` work as well.
+- Replace a space with a non-breaking space to prevent a line break at that position.
+
+A repository can also change the settings with `.mdslw.toml` files, which apply to the files in and below their directory.
+They are merged on top of the [shared settings](nix/mdslw/defaults.toml), so they only contain the settings that differ.
+See [`mdslw`'s documentation][mdslw] for the available settings.
+
+## Nix formatting and linting
+
+Nix files are formatted with [`alejandra`](https://github.com/kamadorueda/alejandra).
+In most repositories `nix fmt` runs it on the whole repository, but repositories may configure `nix fmt` to run a different formatter.
+
+[`deadnix`](https://github.com/astro/deadnix) reports unused bindings and function arguments.
+`deadnix --edit` removes them, but check the result, as an unused binding can be a sign of a mistake rather than something to delete.
+A `# deadnix: skip` comment exempts the bindings on the line following it.
