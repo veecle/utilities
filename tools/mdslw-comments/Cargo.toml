@@ -1,0 +1,16 @@
+[package]
+name = "mdslw-comments"
+version = "0.1.0"
+description = "Apply mdslw to the doc comments of source files"
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+ignore.workspace = true
+tree-sitter.workspace = true
+tree-sitter-rust.workspace = true
+
+[dev-dependencies]
+indoc.workspace = true
