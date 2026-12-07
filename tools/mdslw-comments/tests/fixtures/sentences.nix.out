@@ -1,0 +1,32 @@
+# A module.
+# It does things, e.g. formatting.
+# Already on its own line.
+{lib, ...}: {
+  # Indented comment.
+  # With two sentences!
+  #
+  # - A list item.
+  #   With two sentences.
+  # - Another item.
+  a = 1; # Trailing comment. With two sentences.
+
+  #
+  # Leading and trailing empty lines.
+  # Are kept.
+  #
+  b = ''
+    # In a string. Left alone.
+  '';
+
+  /*
+  A block comment. Left alone.
+  */
+  c = 2;
+
+  # Before a line without space.
+  # Its own block.
+  #Without space after the marker. Left alone.
+  # After a line without space.
+  # Its own block.
+  d = 3;
+}

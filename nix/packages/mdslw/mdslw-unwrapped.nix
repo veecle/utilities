@@ -6,8 +6,7 @@
 }: let
   version = "0.17.2";
 
-  # Network-free replacement for upstream build.rs:
-  # it only stages the bundled "ac" language spec and points the crate at it, skipping the per-language CLDR downloads.
+  # Network-free replacement for upstream build.rs: it only stages the bundled "ac" language spec and points the crate at it, skipping the per-language CLDR downloads.
   buildRs = writeText "build.rs" ''
     use std::env;
     use std::fs;

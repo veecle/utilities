@@ -25,6 +25,7 @@
     # The languages `mdslw-comments` covers, each with a check and formatter named after it.
     # Keep in sync with the list in the README.
     commentLanguages = {
+      mdslw-nix = ["nix"];
       mdslw-rust = ["rs"];
     };
   in {

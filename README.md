@@ -70,6 +70,7 @@ It covers these languages and comments, with a check named after each language:
 
 | Language | Check        | Comments              |
 |----------|--------------|-----------------------|
+| Nix      | `mdslw-nix`  | `#`                   |
 | Rust     | `mdslw-rust` | `///`, `//!` and `//` |
 
 Comments following code on the same line, plain comments lacking a space after their marker, and block comments are left alone.

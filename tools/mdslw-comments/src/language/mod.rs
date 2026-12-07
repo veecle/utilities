@@ -1,5 +1,6 @@
 //! The languages whose comments can be formatted, and finding those comments in their source.
 
+mod nix;
 mod rust;
 
 use std::ops::Range;
@@ -45,7 +46,7 @@ pub trait Language: Sync {
     fn comment(&self, node: Node<'_>, source: &str) -> Option<Comment>;
 }
 
-pub static LANGUAGES: &[&dyn Language] = &[&rust::Rust];
+pub static LANGUAGES: &[&dyn Language] = &[&nix::Nix, &rust::Rust];
 
 pub fn by_name(name: &str) -> anyhow::Result<&'static dyn Language> {
     LANGUAGES
