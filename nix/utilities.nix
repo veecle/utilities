@@ -1,5 +1,5 @@
 # Helpers shared by the modules, imported directly rather than passed as a module argument to keep them internal to this flake:
-# `utilities = import ./utilities.nix {inherit lib pkgs root;};`
+# `utilities = import ../utilities.nix {inherit lib pkgs root;};`
 {
   lib,
   pkgs,

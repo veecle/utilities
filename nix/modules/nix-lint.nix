@@ -7,7 +7,7 @@
     pkgs,
     ...
   }: let
-    utilities = import ./utilities.nix {inherit lib pkgs root;};
+    utilities = import ../utilities.nix {inherit lib pkgs root;};
     nixFiles = utilities.filesWithExtension "nix";
   in {
     make-shells.default.packages = [pkgs.alejandra pkgs.deadnix];
