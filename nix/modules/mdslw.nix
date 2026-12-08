@@ -1,7 +1,7 @@
 # Enforces the "one sentence per line" style on Markdown files and Rust doc comments.
-# Both tools default to the config in `./defaults.toml`, which `.mdslw.toml` files in the repository can extend and override.
+# Both tools default to the config in `../packages/mdslw/defaults.toml`, which `.mdslw.toml` files in the repository can extend and override.
 {root, ...}: {
-  imports = [../setup-jj-fix.nix];
+  imports = [./setup-jj-fix.nix];
 
   perSystem = {
     lib,
@@ -9,8 +9,10 @@
     ...
   }: let
     utilities = import ../utilities.nix {inherit lib pkgs root;};
-    mdslw = pkgs.callPackage ./mdslw.nix {};
-    mdslw-rust = pkgs.callPackage ./mdslw-rust.nix {inherit mdslw;};
+    mdslw = pkgs.callPackage ../packages/mdslw/mdslw.nix {
+      mdslw-unwrapped = pkgs.callPackage ../packages/mdslw/mdslw-unwrapped.nix {};
+    };
+    mdslw-rust = pkgs.callPackage ../packages/mdslw/mdslw-rust.nix {inherit mdslw;};
 
     sourceWithExtension = extension:
       utilities.toSource (lib.fileset.unions [

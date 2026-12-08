@@ -89,7 +89,7 @@ The commands are resolved from `PATH` when `jj fix` runs, so their tools must be
 Adds the `mdslw` and `mdslw-rust` checks, development shell tools and `jj fix` formatters, see the [README](README.md#one-sentence-per-line).
 The tools are also available as `packages.<system>.mdslw` and `packages.<system>.mdslw-rust`.
 
-To deviate from the [shared settings](nix/mdslw/defaults.toml), add an `.mdslw.toml` with only the differing settings to the directory they should apply to.
+To deviate from the [shared settings](nix/packages/mdslw/defaults.toml), add an `.mdslw.toml` with only the differing settings to the directory they should apply to.
 To exempt parts of single files, such as a changelog rendered as GitHub release notes, use `<!-- mdslw-ignore-start -->` and `<!-- mdslw-ignore-end -->`.
 
 ### `nix-lint`

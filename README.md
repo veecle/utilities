@@ -83,7 +83,7 @@ Where a line must not be wrapped:
 - Replace a space with a non-breaking space to prevent a line break at that position.
 
 A repository can also change the settings with `.mdslw.toml` files, which apply to the files in and below their directory.
-They are merged on top of the [shared settings](nix/mdslw/defaults.toml), so they only contain the settings that differ.
+They are merged on top of the [shared settings](nix/packages/mdslw/defaults.toml), so they only contain the settings that differ.
 See [`mdslw`'s documentation][mdslw] for the available settings.
 
 ## Nix formatting and linting

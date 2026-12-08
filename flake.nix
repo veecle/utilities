@@ -24,9 +24,9 @@
     # They may all assume the importing flake imports `make-shell`'s flake module and sets `_module.args.root` (see `ADOPTING.md`).
     # Bound here rather than referenced via `self` so they can also be imported below, as `imports` can't depend on the flake's outputs.
     flakeModules = {
-      setup-jj-fix = ./nix/setup-jj-fix.nix;
-      mdslw = ./nix/mdslw;
-      nix-lint = ./nix/nix-lint.nix;
+      setup-jj-fix = ./nix/modules/setup-jj-fix.nix;
+      mdslw = ./nix/modules/mdslw.nix;
+      nix-lint = ./nix/modules/nix-lint.nix;
       # Imports all the other modules. Also required because flake-parts aliases `flake.flakeModule` to this,
       # so evaluating all outputs (e.g. `nix flake show`) fails without it.
       default.imports = builtins.attrValues (builtins.removeAttrs flakeModules ["default"]);
@@ -43,8 +43,9 @@
 
       perSystem = {pkgs, ...}: {
         packages = rec {
-          mdslw = pkgs.callPackage ./nix/mdslw/mdslw.nix {};
-          mdslw-rust = pkgs.callPackage ./nix/mdslw/mdslw-rust.nix {inherit mdslw;};
+          mdslw-unwrapped = pkgs.callPackage ./nix/packages/mdslw/mdslw-unwrapped.nix {};
+          mdslw = pkgs.callPackage ./nix/packages/mdslw/mdslw.nix {inherit mdslw-unwrapped;};
+          mdslw-rust = pkgs.callPackage ./nix/packages/mdslw/mdslw-rust.nix {inherit mdslw;};
         };
       };
 

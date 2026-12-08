@@ -10,7 +10,8 @@ CI runs the checks on both Linux and macOS.
 ## Layout
 
 - [`flake.nix`](flake.nix) exposes the modules as `flakeModules.<name>` and imports them into this repository's own flake.
-- [`nix/`](nix) contains the modules, one file or directory each.
+- [`nix/modules/`](nix/modules) contains the modules, one file each.
+- [`nix/packages/`](nix/packages) contains the packages the modules provide.
 - [`nix/utilities.nix`](nix/utilities.nix) contains helpers shared by the modules, such as for selecting the repository's files and defining checks.
 
 ## Adding or changing a module
