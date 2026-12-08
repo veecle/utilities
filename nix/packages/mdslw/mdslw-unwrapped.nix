@@ -58,6 +58,10 @@ in
               .map_while(Result::ok)
               .collect::<Vec<_>>()
               .join("\n")' 'std::io::read_to_string(std::io::stdin()).expect("failed to read stdin")'
+      # Skip files matched by `.mdslwignore` files when searching directories, as for `.gitignore` files.
+      substituteInPlace src/fs.rs \
+        --replace-fail 'use ignore::Walk;' 'use ignore::WalkBuilder;' \
+        --replace-fail 'Walk::new(top_level_path)' 'WalkBuilder::new(top_level_path).add_custom_ignore_filename(".mdslwignore").build()'
     '';
     # Tests require the build-time downloaded language files we skip.
     doCheck = false;
