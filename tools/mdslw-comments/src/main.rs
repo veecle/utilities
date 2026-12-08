@@ -1,4 +1,4 @@
-//! Applies mdslw to the doc comments of source files.
+//! Applies mdslw to the comments of source files.
 
 mod format;
 mod language;
@@ -13,7 +13,7 @@ use clap::{Parser, ValueEnum};
 
 use crate::language::Language;
 
-/// Apply mdslw to the doc comments of source files.
+/// Apply mdslw to the comments of source files.
 ///
 /// Without paths, formats stdin to stdout.
 /// Directories are searched recursively for files of supported languages, respecting `.gitignore` files.
@@ -73,7 +73,7 @@ fn format_source(
     let name = path.map_or_else(|| "<stdin>".to_owned(), |path| path.display().to_string());
     for skipped in formatted.skipped {
         eprintln!(
-            "warning: {name}:{}: skipped doc comments up to {} in code that failed to parse as {}",
+            "warning: {name}:{}: skipped comments up to {} in code that failed to parse as {}",
             skipped.start,
             skipped.end,
             language.name(),

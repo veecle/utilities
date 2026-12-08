@@ -1,10 +1,10 @@
 use tree_sitter::Node;
 
-use super::{DocComment, Kind, Language};
+use super::{Comment, Kind, Language, spaced};
 
-/// `///` and `//!` doc comments.
+/// Line comments: `///` and `//!` doc comments, and plain `//` comments.
 ///
-/// Block doc comments and `#[doc = "..."]` attributes are left alone.
+/// Block comments, `#[doc = "..."]` attributes, and plain comments whose text isn't separated from the marker by a space are left alone.
 pub struct Rust;
 
 impl Language for Rust {
@@ -20,20 +20,24 @@ impl Language for Rust {
         tree_sitter_rust::LANGUAGE.into()
     }
 
-    fn doc_comment(&self, node: Node<'_>, source: &str) -> Option<DocComment> {
+    fn comment(&self, node: Node<'_>, source: &str) -> Option<Comment> {
         if node.kind() != "line_comment" {
             return None;
         }
-        node.child_by_field_name("doc")?;
-        let marker = if node.child_by_field_name("outer").is_some() {
+        let marker = if node.child_by_field_name("doc").is_none() {
+            if !spaced(&source[node.byte_range()]["//".len()..]) {
+                return None;
+            }
+            "//"
+        } else if node.child_by_field_name("outer").is_some() {
             "///"
         } else {
             "//!"
         };
-        // The node includes the line break ending the comment.
+        // Doc comment nodes include the line break ending the comment.
         let text = &source[node.byte_range()];
         let text = text.strip_suffix('\n').unwrap_or(text);
-        Some(DocComment {
+        Some(Comment {
             range: node.start_byte()..node.start_byte() + text.len(),
             kind: Kind::Line { marker },
         })
@@ -45,14 +49,15 @@ mod tests {
     use indoc::indoc;
 
     use super::Rust;
-    use crate::language::{Kind, Position, doc_comments};
+    use crate::language::{Kind, Position, comments};
 
     const OUTER: Kind = Kind::Line { marker: "///" };
     const INNER: Kind = Kind::Line { marker: "//!" };
+    const PLAIN: Kind = Kind::Line { marker: "//" };
 
-    /// The doc comments in `source`, as their kind and text.
-    fn comments(source: &str) -> Vec<(Kind, &str)> {
-        let found = doc_comments(&Rust, source).unwrap();
+    /// The comments in `source`, as their kind and text.
+    fn found(source: &str) -> Vec<(Kind, &str)> {
+        let found = comments(&Rust, source).unwrap();
         assert_eq!(found.skipped, []);
         found
             .comments
@@ -62,7 +67,7 @@ mod tests {
     }
 
     #[test]
-    fn finds_doc_comments() {
+    fn finds_comments() {
         let source = indoc! {"
             //! Inner.
 
@@ -70,40 +75,54 @@ mod tests {
             ///
             fn f() {}
                 /// Indented.
+            // Plain.
+            //
             struct S;"};
         assert_eq!(
-            comments(source),
+            found(source),
             [
                 (INNER, "//! Inner."),
                 (OUTER, "/// Outer."),
                 (OUTER, "///"),
                 (OUTER, "/// Indented."),
+                (PLAIN, "// Plain."),
+                (PLAIN, "//"),
             ],
         );
     }
 
     #[test]
-    fn finds_doc_comment_at_end_of_file() {
-        assert_eq!(comments("/// Last."), [(OUTER, "/// Last.")]);
+    fn ignores_plain_comments_without_space() {
+        let source = indoc! {"
+            //Plain.
+            //// Four slashes.
+            fn f() {}
+        "};
+        assert_eq!(found(source), []);
+    }
+
+    #[test]
+    fn finds_comment_at_end_of_file() {
+        assert_eq!(found("/// Last."), [(OUTER, "/// Last.")]);
+        assert_eq!(found("// Last."), [(PLAIN, "// Last.")]);
     }
 
     #[test]
     fn ignores_lookalikes() {
         let source = indoc! {r####"
-            // Plain.
-            //// Not a doc comment.
             /* /// In a block comment.
-               /* /// Nested. */
+               /* // Nested. */
             */
+            /** Block doc comment. */
             const A: &str = "
             /// In a string.
             ";
             const B: &str = r#"
-            //! In a raw string.
+            // In a raw string.
             "#;
             fn f() {}
         "####};
-        assert_eq!(comments(source), []);
+        assert_eq!(found(source), []);
     }
 
     #[test]
@@ -115,7 +134,7 @@ mod tests {
             /// After.
             fn h() {}
         "};
-        let found = doc_comments(&Rust, source).unwrap();
+        let found = comments(&Rust, source).unwrap();
         let comments: Vec<_> = found
             .comments
             .into_iter()

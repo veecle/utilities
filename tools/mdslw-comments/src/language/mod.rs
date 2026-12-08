@@ -1,4 +1,4 @@
-//! The languages whose doc comments can be formatted, and finding those comments in their source.
+//! The languages whose comments can be formatted, and finding those comments in their source.
 
 mod rust;
 
@@ -8,23 +8,30 @@ use std::path::Path;
 use anyhow::Context;
 use tree_sitter::{Node, Parser, Point};
 
-/// A doc comment.
+/// A comment.
 #[derive(Debug, PartialEq, Eq)]
-pub struct DocComment {
+pub struct Comment {
     /// Byte range of the comment, excluding the line break ending it.
     pub range: Range<usize>,
 
     pub kind: Kind,
 }
 
-/// The kinds of doc comments.
+/// The kinds of comments.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
-    /// A single-line comment starting with `marker`, such as `///`.
+    /// A single-line comment starting with `marker`, such as `///` or `//`.
     Line { marker: &'static str },
 }
 
-/// A language with a tree-sitter grammar and doc comments.
+/// Whether the `text` of a line comment after its marker is empty or separated from the marker by a space.
+///
+/// Other comments, such as commented-out code or tool directives, aren't prose.
+fn spaced(text: &str) -> bool {
+    text.is_empty() || text.starts_with(' ')
+}
+
+/// A language with a tree-sitter grammar and comments.
 pub trait Language: Sync {
     /// The name to select the language with on the command line.
     fn name(&self) -> &'static str;
@@ -34,8 +41,8 @@ pub trait Language: Sync {
 
     fn grammar(&self) -> tree_sitter::Language;
 
-    /// The doc comment `node` is, if it is one.
-    fn doc_comment(&self, node: Node<'_>, source: &str) -> Option<DocComment>;
+    /// The comment `node` is, if it is one to format.
+    fn comment(&self, node: Node<'_>, source: &str) -> Option<Comment>;
 }
 
 pub static LANGUAGES: &[&dyn Language] = &[&rust::Rust];
@@ -62,15 +69,15 @@ pub fn for_path(path: &Path) -> Option<&'static dyn Language> {
         .find(|language| language.extensions().contains(&extension))
 }
 
-/// The doc comments found in a source file.
+/// The comments to format found in a source file.
 #[derive(Debug, Default)]
-pub struct DocComments {
-    /// The doc comments, in order.
-    pub comments: Vec<DocComment>,
+pub struct Comments {
+    /// The comments, in order.
+    pub comments: Vec<Comment>,
 
     /// The parts of the source that failed to parse, in order.
     ///
-    /// Doc comments within these parts are left out, rather than guessing which of their text is comments.
+    /// Comments within these parts are left out, rather than guessing which of their text is comments.
     pub skipped: Vec<Range<Position>>,
 }
 
@@ -90,17 +97,17 @@ impl std::fmt::Display for Position {
     }
 }
 
-/// The doc comments in `source`.
-pub fn doc_comments(language: &dyn Language, source: &str) -> anyhow::Result<DocComments> {
+/// The comments to format in `source`.
+pub fn comments(language: &dyn Language, source: &str) -> anyhow::Result<Comments> {
     let mut parser = Parser::new();
     parser
         .set_language(&language.grammar())
         .context("failed to load the grammar")?;
     let tree = parser.parse(source, None).context("failed to parse")?;
 
-    let mut result = DocComments::default();
+    let mut result = Comments::default();
     preorder(tree.root_node(), |node| {
-        // Missing nodes are empty, so skipping them doesn't skip any doc comments.
+        // Missing nodes are empty, so skipping them doesn't skip any comments.
         if node.is_missing() {
             return false;
         }
@@ -110,7 +117,7 @@ pub fn doc_comments(language: &dyn Language, source: &str) -> anyhow::Result<Doc
                 .push(position(node.start_position())..position(node.end_position()));
             return false;
         }
-        if let Some(comment) = language.doc_comment(node, source) {
+        if let Some(comment) = language.comment(node, source) {
             result.comments.push(comment);
         }
         true
