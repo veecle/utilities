@@ -23,12 +23,12 @@ nix flake check
 nix run .#setup-jj-fix
 ```
 
-| Check        | Covers                                    | Fix it with (in the development shell)               |
-|--------------|-------------------------------------------|------------------------------------------------------|
-| `mdslw`      | `*.md` files                              | `mdslw --mode=format .`                              |
-| `mdslw-rust` | Rust doc comments (`///` and `//!`)       | `mdslw-rust .`                                       |
-| `alejandra`  | `*.nix` files                             | `alejandra .`                                        |
-| `deadnix`    | `*.nix` files                             | `deadnix --edit`, then review what it removed        |
+| Check              | Covers                                                    | Fix it with (in the development shell)        |
+|--------------------|-----------------------------------------------------------|-----------------------------------------------|
+| `mdslw`            | `*.md` files                                              | `mdslw --mode=format .`                       |
+| `mdslw-<language>` | Comments of the [supported languages](#comment-languages) | `mdslw-comments .`                            |
+| `alejandra`        | `*.nix` files                                             | `alejandra .`                                 |
+| `deadnix`          | `*.nix` files                                             | `deadnix --edit`, then review what it removed |
 
 A check is only added if the repository has files for it to cover, and a repository may add checks of its own besides these.
 With `jj` set up as [below](#jj-fix), `jj fix` runs all the formatters.
@@ -55,14 +55,26 @@ After that, `jj fix` formats the files changed in your mutable revisions.
 
 ## One sentence per line
 
-Markdown files and Rust doc comments are written [one sentence per line][markdown-style], which [`mdslw`][mdslw] (the MarkDown Sentence Line Wrapper) enforces.
-`mdslw-rust` applies `mdslw` to doc comments (`///` and `//!`) and leaves other comments alone.
+Markdown files and code comments are written [one sentence per line][markdown-style], which [`mdslw`][mdslw] (the MarkDown Sentence Line Wrapper) enforces.
 
 Lines are never wrapped by length, only after the end of each sentence, so a long sentence stays on a single line.
 To reflow existing text into this style, run the formatters, rather than splitting lines by hand.
 
 [markdown-style]: https://github.com/veecle/style-guide/blob/main/src/markdown.md
 [mdslw]: https://github.com/razziel89/mdslw
+
+### Comment languages
+
+`mdslw-comments` applies `mdslw` to code comments, treating their text as Markdown.
+It covers these languages and comments, with a check named after each language:
+
+| Language | Check        | Comments        |
+|----------|--------------|-----------------|
+| Rust     | `mdslw-rust` | `///` and `//!` |
+
+Other comments are left alone.
+It parses the source files to find them.
+Code it fails to parse, such as syntax its grammar doesn't support, is skipped with a warning, and the comments in the rest of the file are still formatted.
 
 ### Sentence boundaries
 

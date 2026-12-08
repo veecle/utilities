@@ -27,8 +27,8 @@
       setup-jj-fix = ./nix/modules/setup-jj-fix.nix;
       mdslw = ./nix/modules/mdslw.nix;
       nix-lint = ./nix/modules/nix-lint.nix;
-      # Imports all the other modules. Also required because flake-parts aliases `flake.flakeModule` to this,
-      # so evaluating all outputs (e.g. `nix flake show`) fails without it.
+      # Imports all the other modules.
+      # Also required because flake-parts aliases `flake.flakeModule` to this, so evaluating all outputs (e.g. `nix flake show`) fails without it.
       default.imports = builtins.attrValues (builtins.removeAttrs flakeModules ["default"]);
     };
   in
@@ -37,6 +37,7 @@
         flake-parts.flakeModules.flakeModules
         make-shell.flakeModules.default
         flakeModules.default
+        ./nix/rust-workspace.nix
       ];
 
       flake = {inherit flakeModules;};
@@ -45,12 +46,11 @@
         packages = rec {
           mdslw-unwrapped = pkgs.callPackage ./nix/packages/mdslw/mdslw-unwrapped.nix {};
           mdslw = pkgs.callPackage ./nix/packages/mdslw/mdslw.nix {inherit mdslw-unwrapped;};
-          mdslw-rust = pkgs.callPackage ./nix/packages/mdslw/mdslw-rust.nix {inherit mdslw;};
+          mdslw-comments = pkgs.callPackage ./nix/packages/mdslw/mdslw-comments.nix {inherit mdslw;};
         };
       };
 
-      # Instead of each module having to use some number of `../`'s to reference the repository root,
-      # pass down a nix path they can construct sources from.
+      # Instead of each module having to use some number of `../`'s to reference the repository root, pass down a nix path they can construct sources from.
       _module.args.root = ./.;
 
       systems = [

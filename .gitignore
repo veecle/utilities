@@ -1,6 +1,9 @@
 .direnv
 .env
 
+# cargo build output
+/target
+
 # nix build output symlinks
 result
 result-*

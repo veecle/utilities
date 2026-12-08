@@ -1,0 +1,10 @@
+//// Four slashes. Not a doc comment.
+/* /// In a block comment. Not a doc comment.
+   /* /// Nested. Not a doc comment. */
+*/
+pub const A: &str = "
+/// In a string. Not a doc comment.
+";
+pub const B: &str = r#"
+//! In a raw string. Not a doc comment.
+"#;

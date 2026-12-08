@@ -13,6 +13,9 @@ CI runs the checks on both Linux and macOS.
 - [`nix/modules/`](nix/modules) contains the modules, one file each.
 - [`nix/packages/`](nix/packages) contains the packages the modules provide.
 - [`nix/utilities.nix`](nix/utilities.nix) contains helpers shared by the modules, such as for selecting the repository's files and defining checks.
+- [`tools/`](tools) contains the tools written for the modules, as members of the Cargo workspace at the repository root.
+- [`nix/rust-workspace.nix`](nix/rust-workspace.nix) adds the development shell tools, formatter and checks for that workspace to this repository only.
+  Its tests, `rustfmt` and `clippy` run as this repository's checks, not as part of the tools' packages, so the repositories using the modules don't run them.
 
 ## Adding or changing a module
 
