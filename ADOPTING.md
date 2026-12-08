@@ -1,0 +1,98 @@
+# Adopting the utilities in a repository
+
+This describes how to add the shared tooling to a [flake-parts](https://flake.parts) based repository.
+For how the tooling works for contributors, see the [README](README.md).
+
+## Setup
+
+Add this repository as a flake input, and import its `default` flake module:
+
+```nix
+{
+  inputs = {
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+
+    flake-parts = {
+      url = "github:hercules-ci/flake-parts";
+      inputs.nixpkgs-lib.follows = "nixpkgs";
+    };
+
+    make-shell = {
+      url = "github:nicknovitski/make-shell";
+      inputs.flake-compat.follows = "";
+    };
+
+    veecle-utilities = {
+      url = "github:veecle/utilities";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.flake-parts.follows = "flake-parts";
+      inputs.make-shell.follows = "make-shell";
+    };
+  };
+
+  outputs = inputs:
+    inputs.flake-parts.lib.mkFlake {inherit inputs;} {
+      imports = [
+        inputs.make-shell.flakeModules.default
+        inputs.veecle-utilities.flakeModules.default
+      ];
+
+      _module.args.root = ./.;
+
+      systems = ["x86_64-linux" "aarch64-linux" "x86_64-darwin" "aarch64-darwin"];
+    };
+}
+```
+
+All modules rely on the importing flake to:
+
+- Import [`make-shell`](https://github.com/nicknovitski/make-shell)'s flake module, so they can add their tools to `make-shells.default`.
+- Set `_module.args.root` to the repository root, so they can construct the sources of their checks from the repository's files.
+
+The `default` module imports all the others, so the repository picks up new modules when updating this input.
+To opt into only some of them, import them individually as `flakeModules.<name>` instead.
+
+Then:
+
+1. Run `nix flake check` in CI, e.g. as in this repository's [CI workflow](.github/workflows/ci.yaml).
+2. Run the formatters once to bring the existing files in line, e.g. with `jj fix --include-unchanged-files` after `nix run .#setup-jj-fix`.
+3. Link the [README](README.md) from the repository's contributing guidelines, rather than duplicating its contents, e.g.:
+
+   ```markdown
+   The checks and formatters shared between Veecle repositories are described in [veecle/utilities](https://github.com/veecle/utilities#readme).
+   ```
+
+   Do document what is specific to the repository, such as its own checks or `.mdslw.toml` exceptions.
+
+## Modules
+
+### `setup-jj-fix`
+
+Adds the `nix run .#setup-jj-fix` app, which writes the formatters registered in the `jj-fix.tools.<name>` per-system option into the repository's `jj` config.
+Other modules register their formatters there, and the repository can register its own (`command` and `patterns`, as in [`jj fix`'s config](https://jj-vcs.github.io/jj/latest/config/#code-formatting-and-other-file-content-transformations)):
+
+```nix
+perSystem = {pkgs, ...}: {
+  make-shells.default.packages = [pkgs.rustfmt]
+
+  jj-fix.tools.rustfmt = {
+    command = ["rustfmt" "--emit=stdout" "--edition=2024"];
+    patterns = ["glob:**/*.rs"];
+  };
+};
+```
+
+The commands are resolved from `PATH` when `jj fix` runs, so their tools must be in the development shell.
+
+### `mdslw`
+
+Adds the `mdslw` and `mdslw-rust` checks, development shell tools and `jj fix` formatters, see the [README](README.md#one-sentence-per-line).
+The tools are also available as `packages.<system>.mdslw` and `packages.<system>.mdslw-rust`.
+
+To deviate from the [shared settings](nix/mdslw/defaults.toml), add an `.mdslw.toml` with only the differing settings to the directory they should apply to.
+To exempt parts of single files, such as a changelog rendered as GitHub release notes, use `<!-- mdslw-ignore-start -->` and `<!-- mdslw-ignore-end -->`.
+
+### `nix-lint`
+
+Adds the `alejandra` and `deadnix` checks and development shell tools, and `alejandra` as `jj fix` formatter.
+It also sets `formatter` to `alejandra` (formatting the whole repository on a bare `nix fmt`), as a default the repository can override with its own `formatter`, e.g. a multi-language one.
