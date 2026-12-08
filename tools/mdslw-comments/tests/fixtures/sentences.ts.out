@@ -1,0 +1,81 @@
+/// <reference types="node" />
+
+/**
+ * The API.
+ * It does things, e.g. formatting.
+ *
+ * Already on its own line.
+ *
+ * @version 1.2.0. Left alone.
+ */
+declare namespace api {
+  /** A single line. */
+  type A = number;
+
+  /**
+   * Two sentences.
+   * On a single line!
+   */
+  type B = string;
+
+  /**
+   * Indented docs.
+   * With two sentences.
+   *
+   * - A list item.
+   *   With two sentences.
+   * - Another item.
+   *
+   * ```ts
+   * const x = 1; const y = 2. toString();
+   * ```
+   */
+  interface C {
+    /**
+     * Is this a question?
+     * Yes.
+     */
+    c: number;
+  }
+}
+
+// A plain comment.
+// With two sentences.
+// Continued on the next line.
+// eslint-disable-next-line no-console -- A directive. Left alone.
+// After a directive.
+// Its own block.
+//Without space after the marker. Left alone.
+// After a line without space.
+// Its own block.
+/* A block comment. Left alone. */
+/// Three slashes. Left alone.
+
+/**
+ *
+ * Leading and trailing empty lines.
+ * Are kept.
+ *
+ */
+export const d = 1;
+
+/**
+ * Continued on the closing line.
+ * With two sentences.
+ */
+export const e = 2;
+
+/**
+ * Without space after the marker.
+ * Formatted anyway.
+ * With space.
+ * Line.
+ */
+export const f = 3;
+
+export function g(/** Sharing a line. Left alone. */ x: number): number {
+  return x; /** Trailing. Left alone. */
+}
+
+/** @deprecated Only tags. Left alone. */
+export const h = 4;
