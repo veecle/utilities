@@ -97,3 +97,13 @@ To exempt parts of single files, such as a changelog rendered as GitHub release 
 
 Adds the `alejandra` and `deadnix` checks and development shell tools, and `alejandra` as `jj fix` formatter.
 It also sets `formatter` to `alejandra` (formatting the whole repository on a bare `nix fmt`), as a default the repository can override with its own `formatter`, e.g. a multi-language one.
+
+### `yamllint`
+
+Adds the `yamllint` check and development shell tool, see the [README](README.md#yaml-linting).
+The tool is also available as `packages.<system>.yamllint`.
+
+A repository that already has a `.yamllint` should remove it, or reduce it to the settings that differ as described in the [README](README.md#yaml-linting).
+If it runs `yamllint` in CI separately, drop that in favour of the check.
+
+The check only contains the repository's `*.yaml`, `*.yml` and `.yamllint` files, so settings referencing other files, such as `ignore-from-file` or `yaml-files` with other patterns, don't work in it.
