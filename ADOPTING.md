@@ -135,3 +135,10 @@ A repository that already has a `.yamllint` should remove it, or reduce it to th
 If it runs `yamllint` in CI separately, drop that in favour of the check.
 
 The check only contains the repository's `*.yaml`, `*.yml` and `.yamllint` files, so settings referencing other files, such as `ignore-from-file` or `yaml-files` with other patterns, don't work in it.
+
+### `output-checks`
+
+Adds a `package-<name>` check for each of the repository's `packages` and an `app-<name>` check for each of its `apps`, so `nix flake check` builds them, rather than the repository listing them as checks itself.
+The `app-<name>` checks build the app's program and check that it is executable.
+
+To keep a derivation out of the checks, e.g. a large download only built as part of others, expose it in `legacyPackages` instead of `packages`.

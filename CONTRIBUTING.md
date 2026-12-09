@@ -25,7 +25,7 @@ When adding a module:
 
 1. Add it to `flakeModules` in [`flake.nix`](flake.nix), which also adds it to the `default` module.
 2. Only rely on the importing flake for what all modules may assume, as listed in [`ADOPTING.md`](ADOPTING.md#setup).
-3. Only add checks if the repository has files for them to cover, see the existing modules for how.
+3. Only add checks if the repository has something for them to cover, such as files or outputs, see the existing modules for how.
 4. Add the tools needed to fix check failures to `make-shells.default`, and register formatters as `jj-fix.tools.<name>`, importing `setup-jj-fix` to declare that option.
 5. Use `lib.mkDefault` for outputs a repository may want to replace, such as `formatter`.
 

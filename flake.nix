@@ -28,6 +28,7 @@
       editorconfig-checker = ./nix/modules/editorconfig-checker.nix;
       mdslw = ./nix/modules/mdslw.nix;
       nix-lint = ./nix/modules/nix-lint.nix;
+      output-checks = ./nix/modules/output-checks.nix;
       tombi = ./nix/modules/tombi.nix;
       yamllint = ./nix/modules/yamllint.nix;
       # Imports all the other modules.
