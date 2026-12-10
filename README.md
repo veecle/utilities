@@ -68,11 +68,11 @@ To reflow existing text into this style, run the formatters, rather than splitti
 `mdslw-comments` applies `mdslw` to code comments, treating their text as Markdown.
 It covers these languages and comments, with a check named after each language:
 
-| Language | Check        | Comments        |
-|----------|--------------|-----------------|
-| Rust     | `mdslw-rust` | `///` and `//!` |
+| Language | Check        | Comments              |
+|----------|--------------|-----------------------|
+| Rust     | `mdslw-rust` | `///`, `//!` and `//` |
 
-Other comments are left alone.
+Comments following code on the same line, plain comments lacking a space after their marker, and block comments are left alone.
 It parses the source files to find them.
 Code it fails to parse, such as syntax its grammar doesn't support, is skipped with a warning, and the comments in the rest of the file are still formatted.
 

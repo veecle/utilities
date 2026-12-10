@@ -1,10 +1,10 @@
-//! Formatting the doc comments of a source file as Markdown.
+//! Formatting the comments of a source file as Markdown.
 
 use std::ops::Range;
 
-use crate::language::{self, DocComment, Kind, Language, Position};
+use crate::language::{self, Comment, Kind, Language, Position};
 
-/// The lines of a doc comment, or of consecutive single-line doc comments with the same marker and indentation.
+/// The lines of a comment, or of consecutive single-line comments with the same marker and indentation.
 #[derive(Debug, PartialEq, Eq)]
 struct Block<'a> {
     /// Byte range from the start of the first comment to the end of the last comment, excluding its line break.
@@ -70,10 +70,10 @@ struct Markdown {
     trailing: usize,
 }
 
-/// Splits the doc `comments` of `source` into blocks.
+/// Splits the `comments` of `source` into blocks.
 ///
-/// Doc comments following code on the same line aren't part of any block.
-fn blocks(source: &str, comments: Vec<DocComment>) -> Vec<Block<'_>> {
+/// Comments following code on the same line aren't part of any block.
+fn blocks(source: &str, comments: Vec<Comment>) -> Vec<Block<'_>> {
     let mut blocks = Vec::<Block<'_>>::new();
     for comment in comments {
         let line_start = source[..comment.range.start]
@@ -111,16 +111,16 @@ fn blocks(source: &str, comments: Vec<DocComment>) -> Vec<Block<'_>> {
     blocks
 }
 
-/// A source file with formatted doc comments.
+/// A source file with formatted comments.
 #[derive(Debug)]
 pub struct Formatted {
     pub source: String,
 
-    /// The parts of the source that failed to parse, whose doc comments were left alone.
+    /// The parts of the source that failed to parse, whose comments were left alone.
     pub skipped: Vec<Range<Position>>,
 }
 
-/// Formats the doc comments of `source` with `format_markdown`.
+/// Formats the comments of `source` with `format_markdown`.
 ///
 /// `format_markdown` is called once with the Markdown of all blocks, and has to return their formatted Markdown in the same order.
 pub fn format(
@@ -128,7 +128,7 @@ pub fn format(
     source: &str,
     format_markdown: impl FnOnce(&[String]) -> anyhow::Result<Vec<String>>,
 ) -> anyhow::Result<Formatted> {
-    let found = language::doc_comments(language, source)?;
+    let found = language::comments(language, source)?;
     let blocks: Vec<_> = blocks(source, found.comments)
         .into_iter()
         .filter_map(|block| block.markdown().map(|markdown| (block, markdown)))
@@ -174,7 +174,7 @@ mod tests {
     use indoc::indoc;
 
     use super::{blocks, format};
-    use crate::language::{Kind, by_name, doc_comments};
+    use crate::language::{Kind, by_name, comments};
 
     fn rust() -> &'static dyn crate::language::Language {
         by_name("rust").unwrap()
@@ -196,24 +196,29 @@ mod tests {
             /// Outer.
             ///
             /// More.
+            // Plain.
+            //
+            // More plain.
             fn f() {} /// Trailing.
             /// After code.
 
             /// After a blank line.
                 /// Indented.
         "};
-        let comments = doc_comments(rust(), source).unwrap().comments;
+        let comments = comments(rust(), source).unwrap().comments;
         let lines: Vec<_> = blocks(source, comments)
             .into_iter()
             .map(|block| (block.indent, block.kind, block.lines))
             .collect();
         let inner = Kind::Line { marker: "//!" };
         let outer = Kind::Line { marker: "///" };
+        let plain = Kind::Line { marker: "//" };
         assert_eq!(
             lines,
             [
                 ("", inner, vec![" Inner."]),
                 ("", outer, vec![" Outer.", "", " More."]),
+                ("", plain, vec![" Plain.", "", " More plain."]),
                 ("", outer, vec![" After code."]),
                 ("", outer, vec![" After a blank line."]),
                 ("    ", outer, vec![" Indented."]),
@@ -229,7 +234,9 @@ mod tests {
                 /// c
                 ///
                 /// d e
-                fn f() {}
+                fn f() {
+                    // f g
+                }
             }
         "};
         let expected = indoc! {"
@@ -240,7 +247,10 @@ mod tests {
                 ///
                 /// d
                 /// e
-                fn f() {}
+                fn f() {
+                    // f
+                    // g
+                }
             }
         "};
         assert_eq!(split_words(source), expected);
@@ -257,6 +267,23 @@ mod tests {
             /// b
             /// c
             /// d
+        "};
+        assert_eq!(split_words(source), expected);
+    }
+
+    #[test]
+    fn splits_blocks_at_plain_comments_without_space_after_marker() {
+        let source = indoc! {"
+            // a b
+            //c d
+            // e f
+        "};
+        let expected = indoc! {"
+            // a
+            // b
+            //c d
+            // e
+            // f
         "};
         assert_eq!(split_words(source), expected);
     }

@@ -12,8 +12,11 @@
 /// ```
 pub fn f() {
     // A plain comment. With two sentences.
+    //
+    // Its second paragraph.
     /// Indented docs. With two sentences.
     let _x = 1; /// Trailing docs. With two sentences.
+    let _y = 2; // Trailing comment. With two sentences.
 }
 
 ///
@@ -24,3 +27,8 @@ pub struct S;
 ///Without space after the marker. Gets one.
 ///Like this. Line.
 pub struct T;
+
+// Plain before a line without space. Its own block.
+//Plain without space after the marker. Left alone.
+// Plain after a line without space. Its own block.
+pub struct U;

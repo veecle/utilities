@@ -1,7 +1,7 @@
 [package]
 name = "mdslw-comments"
 version = "0.1.0"
-description = "Apply mdslw to the doc comments of source files"
+description = "Apply mdslw to the comments of source files"
 edition.workspace = true
 publish.workspace = true
 
