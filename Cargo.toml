@@ -21,3 +21,13 @@ tree-sitter-javascript = { version = "0.25.0", default-features = false }
 tree-sitter-nix = { version = "0.3.0", default-features = false }
 tree-sitter-rust = { version = "0.24.2", default-features = false }
 tree-sitter-typescript = { version = "0.23.2", default-features = false }
+
+[workspace.lints.clippy]
+enum_glob_use = "warn"
+trivially_copy_pass_by_ref = "warn"
+undocumented_unsafe_blocks = "warn"
+wildcard_imports = "warn"
+
+[workspace.lints.rust]
+missing_docs = "warn"
+unsafe_op_in_unsafe_fn = "deny"
