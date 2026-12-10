@@ -29,6 +29,7 @@ nix run .#setup-jj-fix
 | `mdslw-<language>` | Comments of the [supported languages](#comment-languages) | `mdslw-comments .`                            |
 | `alejandra`        | `*.nix` files                                             | `alejandra .`                                 |
 | `deadnix`          | `*.nix` files                                             | `deadnix --edit`, then review what it removed |
+| `yamllint`         | `*.yaml` and `*.yml` files                                | By hand, `yamllint .` lists the problems      |
 
 A check is only added if the repository has files for it to cover, and a repository may add checks of its own besides these.
 With `jj` set up as [below](#jj-fix), `jj fix` runs all the formatters.
@@ -115,3 +116,18 @@ In most repositories `nix fmt` runs it on the whole repository, but repositories
 [`deadnix`](https://github.com/astro/deadnix) reports unused bindings and function arguments.
 `deadnix --edit` removes them, but check the result, as an unused binding can be a sign of a mistake rather than something to delete.
 A `# deadnix: skip` comment exempts the bindings on the line following it.
+
+## YAML linting
+
+YAML files are linted with [`yamllint`][yamllint], which has no formatter, so fix the reported problems by hand.
+The [shared settings](nix/packages/yamllint/defaults.yaml) adjust `yamllint`'s default rules, e.g. not limiting the line length (so comments can be written [one sentence per line](#one-sentence-per-line)), not requiring a `---` document start, and only accepting `true` and `false` as booleans.
+
+To exempt parts of a file, use `# yamllint disable-line rule:<rule>` or `# yamllint disable rule:<rule>` and `# yamllint enable rule:<rule>` comments, see [`yamllint`'s documentation][yamllint-disable].
+
+A repository can change the settings with a `.yamllint` file at its root.
+It replaces the shared settings, so it should start with `extends: veecle` to only contain the settings that differ.
+See [`yamllint`'s documentation][yamllint-config] for the available settings.
+
+[yamllint]: https://github.com/adrienverge/yamllint
+[yamllint-disable]: https://yamllint.readthedocs.io/en/stable/disable_with_comments.html
+[yamllint-config]: https://yamllint.readthedocs.io/en/stable/configuration.html
