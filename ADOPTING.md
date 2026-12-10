@@ -94,6 +94,33 @@ The tools are also available as `packages.<system>.mdslw` and `packages.<system>
 Adds the `alejandra` and `deadnix` checks and development shell tools, and `alejandra` as `jj fix` formatter.
 It also sets `formatter` to `alejandra` (formatting the whole repository on a bare `nix fmt`), as a default the repository can override with its own `formatter`, e.g. a multi-language one.
 
+### `tombi`
+
+Adds the `tombi-format` and `tombi-lint` checks and development shell tool, and `tombi` as `jj fix` formatter, see the [README](README.md#toml-formatting-and-linting).
+
+The schema cache includes the schemas needed by `tombi`'s built-in schemas, such as the one for `[lints.clippy]` in `Cargo.toml`.
+Add other schemas the repository references to `tombi.schemaCache`, keyed by their path in `tombi`'s cache (`<scheme>/<host>/<path>` of their URL):
+
+```nix
+perSystem = {pkgs, ...}: {
+  tombi.schemaCache."https/json.schemastore.org/foo.json" = pkgs.fetchurl {
+    url = "https://json.schemastore.org/foo.json";
+    hash = "sha256-...";
+  };
+};
+```
+
+The checks only see the repository's TOML files, which includes the `tombi` configuration.
+Add other files they need, such as local schemas referenced from the configuration, to `tombi.extraFiles`:
+
+```nix
+perSystem = {
+  tombi.extraFiles = [./.config/cargo.schema.json];
+};
+```
+
+For derivations running `tombi` themselves, the cache is available as `config.tombi.cacheHome`, to set as `TOMBI_CACHE_HOME`.
+
 ### `yamllint`
 
 Adds the `yamllint` check and development shell tool, see the [README](README.md#yaml-linting).

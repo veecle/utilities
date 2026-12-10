@@ -27,6 +27,7 @@
       setup-jj-fix = ./nix/modules/setup-jj-fix.nix;
       mdslw = ./nix/modules/mdslw.nix;
       nix-lint = ./nix/modules/nix-lint.nix;
+      tombi = ./nix/modules/tombi.nix;
       yamllint = ./nix/modules/yamllint.nix;
       # Imports all the other modules.
       # Also required because flake-parts aliases `flake.flakeModule` to this, so evaluating all outputs (e.g. `nix flake show`) fails without it.
