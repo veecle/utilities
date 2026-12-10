@@ -1,0 +1,25 @@
+root = true
+
+[*]
+end_of_line = lf
+charset = utf-8
+trim_trailing_whitespace = true
+insert_final_newline = true
+indent_style = space
+indent_size = 2
+
+# Ordered list item continuations align with the item's text, e.g. 3 spaces for `1. `.
+[*.md]
+indent_size = unset
+
+[*.rs]
+indent_size = 4
+
+# Test inputs and outputs, which may deliberately not follow these settings.
+[tools/mdslw-comments/tests/fixtures/**]
+end_of_line = unset
+charset = unset
+trim_trailing_whitespace = unset
+insert_final_newline = unset
+indent_style = unset
+indent_size = unset

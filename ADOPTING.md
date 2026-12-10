@@ -94,6 +94,11 @@ The tools are also available as `packages.<system>.mdslw` and `packages.<system>
 Adds the `alejandra` and `deadnix` checks and development shell tools, and `alejandra` as `jj fix` formatter.
 It also sets `formatter` to `alejandra` (formatting the whole repository on a bare `nix fmt`), as a default the repository can override with its own `formatter`, e.g. a multi-language one.
 
+### `editorconfig-checker`
+
+Adds the `editorconfig-checker` check and development shell tool, see the [README](README.md#editorconfig).
+When replacing a check of the repository's own running `editorconfig-checker`, remove that one to not run it twice.
+
 ### `tombi`
 
 Adds the `tombi-format` and `tombi-lint` checks and development shell tool, and `tombi` as `jj fix` formatter, see the [README](README.md#toml-formatting-and-linting).

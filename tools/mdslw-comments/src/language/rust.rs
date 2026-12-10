@@ -111,7 +111,7 @@ mod tests {
     fn ignores_lookalikes() {
         let source = indoc! {r####"
             /* /// In a block comment.
-               /* // Nested. */
+                /* // Nested. */
             */
             /** Block doc comment. */
             const A: &str = "

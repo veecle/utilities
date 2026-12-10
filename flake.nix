@@ -25,6 +25,7 @@
     # Bound here rather than referenced via `self` so they can also be imported below, as `imports` can't depend on the flake's outputs.
     flakeModules = {
       setup-jj-fix = ./nix/modules/setup-jj-fix.nix;
+      editorconfig-checker = ./nix/modules/editorconfig-checker.nix;
       mdslw = ./nix/modules/mdslw.nix;
       nix-lint = ./nix/modules/nix-lint.nix;
       tombi = ./nix/modules/tombi.nix;

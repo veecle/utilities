@@ -23,15 +23,16 @@ nix flake check
 nix run .#setup-jj-fix
 ```
 
-| Check              | Covers                                                    | Fix it with (in the development shell)        |
-|--------------------|-----------------------------------------------------------|-----------------------------------------------|
-| `mdslw`            | `*.md` files                                              | `mdslw --mode=format .`                       |
-| `mdslw-<language>` | Comments of the [supported languages](#comment-languages) | `mdslw-comments .`                            |
-| `alejandra`        | `*.nix` files                                             | `alejandra .`                                 |
-| `deadnix`          | `*.nix` files                                             | `deadnix --edit`, then review what it removed |
-| `tombi-format`     | `*.toml` files                                            | `tombi format`                                |
-| `tombi-lint`       | `*.toml` files                                            | `tombi lint`, then fix what it reports        |
-| `yamllint`         | `*.yaml` and `*.yml` files                                | By hand, `yamllint .` lists the problems      |
+| Check                  | Covers                                                    | Fix it with (in the development shell)        |
+|------------------------|-----------------------------------------------------------|-----------------------------------------------|
+| `mdslw`                | `*.md` files                                              | `mdslw --mode=format .`                       |
+| `mdslw-<language>`     | Comments of the [supported languages](#comment-languages) | `mdslw-comments .`                            |
+| `alejandra`            | `*.nix` files                                             | `alejandra .`                                 |
+| `deadnix`              | `*.nix` files                                             | `deadnix --edit`, then review what it removed |
+| `editorconfig-checker` | All files, if the repository has an `.editorconfig`       | By hand, see [below](#editorconfig)           |
+| `tombi-format`         | `*.toml` files                                            | `tombi format`                                |
+| `tombi-lint`           | `*.toml` files                                            | `tombi lint`, then fix what it reports        |
+| `yamllint`             | `*.yaml` and `*.yml` files                                | By hand, `yamllint .` lists the problems      |
 
 A check is only added if the repository has files for it to cover, and a repository may add checks of its own besides these.
 With `jj` set up as [below](#jj-fix), `jj fix` runs all the formatters.
@@ -109,6 +110,23 @@ The checks and searching directories with `mdslw` and `mdslw-comments` skip them
 A repository can also change the settings with `.mdslw.toml` files, which apply to the files in and below their directory.
 They are merged on top of the [shared settings](nix/packages/mdslw/defaults.toml), so they only contain the settings that differ.
 See [`mdslw`'s documentation][mdslw] for the available settings.
+
+## EditorConfig
+
+Repositories with an [`.editorconfig`](https://editorconfig.org/) at their root check that all files follow it with [`editorconfig-checker`][editorconfig-checker], e.g. that [text files end with a newline][text-files].
+It only reports violations, so [configure EditorConfig support in your editor](https://editorconfig.org/#download) to follow the settings automatically, and fix what remains by hand.
+
+Where a file must not follow the settings:
+
+- Add a section to `.editorconfig` for its path, setting the affected properties to `unset`.
+- Exclude it in `.editorconfig-checker.json` at the repository root, which also configures which of the checks `editorconfig-checker` runs.
+- Add an `editorconfig-checker-disable-line` comment on a line, or `editorconfig-checker-disable-file` on the first line of the file.
+  These markers take effect wherever the text appears on such a line, even when only quoted, as on the line above.
+
+See [`editorconfig-checker`'s documentation][editorconfig-checker] for the available settings.
+
+[editorconfig-checker]: https://github.com/editorconfig-checker/editorconfig-checker
+[text-files]: https://github.com/veecle/style-guide/blob/main/src/introduction.md#text-files
 
 ## Nix formatting and linting
 
