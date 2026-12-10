@@ -95,6 +95,10 @@ Where a line must not be wrapped:
   `<!-- prettier-ignore-start -->` and `<!-- prettier-ignore-end -->` work as well.
 - Replace a space with a non-breaking space to prevent a line break at that position.
 
+Where whole files must not be formatted, such as copies of released files, list them in an `.mdslwignore` file, which uses the `.gitignore` syntax.
+The checks and searching directories with `mdslw` and `mdslw-comments` skip them.
+`jj fix` still formats them when they change, as does naming them directly on the command line.
+
 A repository can also change the settings with `.mdslw.toml` files, which apply to the files in and below their directory.
 They are merged on top of the [shared settings](nix/packages/mdslw/defaults.toml), so they only contain the settings that differ.
 See [`mdslw`'s documentation][mdslw] for the available settings.

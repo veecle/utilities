@@ -1,5 +1,6 @@
 # Enforces the "one sentence per line" style on Markdown files and the comments of source files.
 # Both tools default to the config in `../packages/mdslw/defaults.toml`, which `.mdslw.toml` files in the repository can extend and override.
+# Both skip files matched by `.mdslwignore` files when searching directories, as the checks do.
 {root, ...}: {
   imports = [./setup-jj-fix.nix];
 
@@ -19,7 +20,7 @@
     sourceWithExtensions = extensions:
       utilities.toSource (lib.fileset.unions [
         (filesWithExtensions extensions)
-        (lib.fileset.fileFilter (file: file.name == ".mdslw.toml") root)
+        (lib.fileset.fileFilter (file: file.name == ".mdslw.toml" || file.name == ".mdslwignore") root)
       ]);
 
     # The languages `mdslw-comments` covers, each with a check and formatter named after it.

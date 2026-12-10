@@ -23,7 +23,7 @@ in
   } ''
     makeWrapper ${lib.getExe mdslw-unwrapped} $out/bin/mdslw ${lib.escapeShellArgs wrapperArgs}
 
-    # Check that the wrapped defaults apply, and that `.mdslw.toml` files still override and extend them.
+    # Check that the wrapped defaults apply, that `.mdslw.toml` files still override and extend them, and that `.mdslwignore` files apply.
     cd "$(mktemp -d)"
 
     assert_formats() {
@@ -44,4 +44,16 @@ in
     echo 'end-markers = ":"' > .mdslw.toml
     assert_formats "$input" "Note:
     see Art. 5 for the details of this sentence, which is longer than eighty characters."
+
+    # A `.mdslwignore` file excludes files from directory searches.
+    # In a fresh directory, as the config file above stops `.` from ending sentences.
+    cd "$(mktemp -d)"
+    mkdir ignored
+    echo 'First sentence. Second sentence.' > ignored/test.md
+    if "$out/bin/mdslw" --mode=check ignored; then
+      echo 'mdslw accepted an unformatted file' >&2
+      exit 1
+    fi
+    echo 'test.md' > ignored/.mdslwignore
+    "$out/bin/mdslw" --mode=check ignored
   ''

@@ -86,12 +86,8 @@ The commands are resolved from `PATH` when `jj fix` runs, so their tools must be
 
 ### `mdslw`
 
-Adds the `mdslw` check, development shell tools and `jj fix` formatters, see the [README](README.md#one-sentence-per-line).
+Adds the `mdslw` and `mdslw-<language>` checks, development shell tools and `jj fix` formatters described in the [README](README.md#one-sentence-per-line), including how to [opt out or change settings](README.md#opting-out).
 The tools are also available as `packages.<system>.mdslw` and `packages.<system>.mdslw-comments`.
-`mdslw-comments` provides an `mdslw-<language>` check and formatter for each [supported language](README.md#comment-languages).
-
-To deviate from the [shared settings](nix/packages/mdslw/defaults.toml), add an `.mdslw.toml` with only the differing settings to the directory they should apply to.
-To exempt parts of single files, such as a changelog rendered as GitHub release notes, use `<!-- mdslw-ignore-start -->` and `<!-- mdslw-ignore-end -->`.
 
 ### `nix-lint`
 

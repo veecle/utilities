@@ -16,7 +16,7 @@ use crate::language::Language;
 /// Apply mdslw to the comments of source files.
 ///
 /// Without paths, formats stdin to stdout.
-/// Directories are searched recursively for files of supported languages, respecting `.gitignore` files.
+/// Directories are searched recursively for files of supported languages, skipping files matched by `.gitignore` and `.mdslwignore` files.
 /// In file mode the paths of changed files are printed.
 #[derive(Parser)]
 #[command(version)]
@@ -178,6 +178,7 @@ fn files(
             .require_git(false)
             .git_global(false)
             .git_exclude(false)
+            .add_custom_ignore_filename(".mdslwignore")
             .sort_by_file_name(Ord::cmp)
             .build();
         for entry in walk {
