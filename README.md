@@ -29,6 +29,8 @@ nix run .#setup-jj-fix
 | `mdslw-<language>` | Comments of the [supported languages](#comment-languages) | `mdslw-comments .`                            |
 | `alejandra`        | `*.nix` files                                             | `alejandra .`                                 |
 | `deadnix`          | `*.nix` files                                             | `deadnix --edit`, then review what it removed |
+| `tombi-format`     | `*.toml` files                                            | `tombi format`                                |
+| `tombi-lint`       | `*.toml` files                                            | `tombi lint`, then fix what it reports        |
 | `yamllint`         | `*.yaml` and `*.yml` files                                | By hand, `yamllint .` lists the problems      |
 
 A check is only added if the repository has files for it to cover, and a repository may add checks of its own besides these.
@@ -116,6 +118,18 @@ In most repositories `nix fmt` runs it on the whole repository, but repositories
 [`deadnix`](https://github.com/astro/deadnix) reports unused bindings and function arguments.
 `deadnix --edit` removes them, but check the result, as an unused binding can be a sign of a mistake rather than something to delete.
 A `# deadnix: skip` comment exempts the bindings on the line following it.
+
+## TOML formatting and linting
+
+TOML files are formatted and linted with [`tombi`](https://tombi-toml.github.io/tombi/), which validates them against the schemas it knows for them, such as `Cargo.toml`'s.
+
+It runs offline, so the checks give the same result everywhere.
+The development shell sets `TOMBI_OFFLINE` and `TOMBI_CACHE_HOME` to make `tombi` use a cache of the schemas the repository needs.
+If `tombi` fails to resolve a schema, the repository has to add it to the cache, see [`ADOPTING.md`](ADOPTING.md#tombi).
+
+### Opting out
+
+Files can be excluded with `files.exclude` in the [`tombi` configuration](https://tombi-toml.github.io/tombi/docs/configuration), and formatting or lint rules can be disabled for a file or a single value with [comment directives](https://tombi-toml.github.io/tombi/docs/comment-directive).
 
 ## YAML linting
 
