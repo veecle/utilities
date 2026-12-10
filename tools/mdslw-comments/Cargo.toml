@@ -10,8 +10,10 @@ anyhow.workspace = true
 clap.workspace = true
 ignore.workspace = true
 tree-sitter.workspace = true
+tree-sitter-javascript.workspace = true
 tree-sitter-nix.workspace = true
 tree-sitter-rust.workspace = true
+tree-sitter-typescript.workspace = true
 
 [dev-dependencies]
 indoc.workspace = true

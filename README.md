@@ -68,12 +68,16 @@ To reflow existing text into this style, run the formatters, rather than splitti
 `mdslw-comments` applies `mdslw` to code comments, treating their text as Markdown.
 It covers these languages and comments, with a check named after each language:
 
-| Language | Check        | Comments              |
-|----------|--------------|-----------------------|
-| Nix      | `mdslw-nix`  | `#`                   |
-| Rust     | `mdslw-rust` | `///`, `//!` and `//` |
+| Language   | Check              | Comments                  |
+|------------|--------------------|---------------------------|
+| JavaScript | `mdslw-javascript` | JSDoc (`/** */`) and `//` |
+| Nix        | `mdslw-nix`        | `#`                       |
+| Rust       | `mdslw-rust`       | `///`, `//!` and `//`     |
+| TypeScript | `mdslw-typescript` | JSDoc (`/** */`) and `//` |
 
-Comments following code on the same line, plain comments lacking a space after their marker, and block comments are left alone.
+Comments sharing a line with code, plain comments lacking a space after their marker, and other block comments are left alone.
+So are comments holding tool directives, such as `// eslint-disable-next-line` or `/// <reference />`, which also split the surrounding comments into separate blocks.
+Syntax within comments that isn't Markdown, such as JSDoc block tags like `@param`, is left alone together with everything after it.
 It parses the source files to find them.
 Code it fails to parse, such as syntax its grammar doesn't support, is skipped with a warning, and the comments in the rest of the file are still formatted.
 

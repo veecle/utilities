@@ -26,8 +26,10 @@
     # The languages `mdslw-comments` covers, each with a check and formatter named after it.
     # Keep in sync with the list in the README.
     commentLanguages = {
+      mdslw-javascript = ["js" "mjs" "cjs" "jsx"];
       mdslw-nix = ["nix"];
       mdslw-rust = ["rs"];
+      mdslw-typescript = ["ts" "mts" "cts" "tsx"];
     };
   in {
     make-shells.default.packages = [mdslw mdslw-comments];

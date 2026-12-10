@@ -1,5 +1,6 @@
 //! The languages whose comments can be formatted, and finding those comments in their source.
 
+mod javascript;
 mod nix;
 mod rust;
 
@@ -23,6 +24,9 @@ pub struct Comment {
 pub enum Kind {
     /// A single-line comment starting with `marker`, such as `///` or `//`.
     Line { marker: &'static str },
+
+    /// A JSDoc comment, `/** like this */`.
+    Jsdoc,
 }
 
 /// Whether the `text` of a line comment after its marker is empty or separated from the marker by a space.
@@ -46,7 +50,13 @@ pub trait Language: Sync {
     fn comment(&self, node: Node<'_>, source: &str) -> Option<Comment>;
 }
 
-pub static LANGUAGES: &[&dyn Language] = &[&nix::Nix, &rust::Rust];
+pub static LANGUAGES: &[&dyn Language] = &[
+    &javascript::JavaScript,
+    &nix::Nix,
+    &rust::Rust,
+    &javascript::Tsx,
+    &javascript::TypeScript,
+];
 
 pub fn by_name(name: &str) -> anyhow::Result<&'static dyn Language> {
     LANGUAGES
