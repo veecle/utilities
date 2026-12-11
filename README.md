@@ -33,8 +33,10 @@ nix run .#setup-jj-fix
 | `tombi-format`         | `*.toml` files                                            | `tombi format`                                |
 | `tombi-lint`           | `*.toml` files                                            | `tombi lint`, then fix what it reports        |
 | `yamllint`             | `*.yaml` and `*.yml` files                                | By hand, `yamllint .` lists the problems      |
+| `package-<name>`       | Building the `<name>` package                             | Fix the build of the package                  |
+| `app-<name>`           | Building the `<name>` app                                 | Fix the build of the app                      |
 
-A check is only added if the repository has files for it to cover, and a repository may add checks of its own besides these.
+A check is only added if the repository has something for it to cover, and a repository may add checks of its own besides these.
 With `jj` set up as [below](#jj-fix), `jj fix` runs all the formatters.
 
 ## Running the checks
